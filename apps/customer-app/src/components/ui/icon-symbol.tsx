@@ -20,7 +20,9 @@ const MAPPING = {
   'motorbike.fill': 'two-wheeler',
   'apps.fill': 'apps',
   'gearshape.fill': 'settings',
-  'edit.fill': 'edit'
+  'edit.fill': 'edit',
+  'magnifyingglass': 'search',
+  'close.circle.fill': 'cancel'
 } as const satisfies IconMapping;
 
 export type IconSymbolName = keyof typeof MAPPING;

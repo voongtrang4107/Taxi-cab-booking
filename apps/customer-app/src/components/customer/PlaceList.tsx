@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import { colors, spacing, typography } from '../../theme/tokens';
 import { IconSymbol, type IconSymbolName } from '../ui/icon-symbol';
 
@@ -43,7 +43,16 @@ export const PlaceList: React.FC<Props> = ({ data, onSelect, emptyText }) => {
 
 const styles = StyleSheet.create({
   separator: { height: 1, backgroundColor: colors.border },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, gap: spacing.md },
+  row: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    paddingVertical: spacing.md, 
+    gap: spacing.md,
+    ...Platform.select({
+      web: { cursor: 'pointer' } as any,
+      default: {}
+    })
+  },
   iconBubble: {
     width: 36,
     height: 36,
@@ -56,3 +65,4 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.caption, color: colors.muted },
   empty: { ...typography.body, color: colors.muted, paddingVertical: spacing.sm }
 });
+

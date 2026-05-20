@@ -142,8 +142,8 @@ func (p *parityFeatures) shutdown(ctx context.Context) {
 
 func (p *parityFeatures) applySecurityHeaders(w http.ResponseWriter) {
 	w.Header().Set("content-security-policy", "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests")
-	w.Header().Set("cross-origin-opener-policy", "same-origin")
-	w.Header().Set("cross-origin-resource-policy", "same-origin")
+	w.Header().Set("cross-origin-opener-policy", "same-origin-allow-popups")
+	w.Header().Set("cross-origin-resource-policy", "cross-origin")
 	w.Header().Set("origin-agent-cluster", "?1")
 	w.Header().Set("referrer-policy", "no-referrer")
 	w.Header().Set("strict-transport-security", "max-age=15552000; includeSubDomains")

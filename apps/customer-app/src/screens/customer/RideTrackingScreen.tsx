@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -181,6 +181,9 @@ const RideTrackingScreen = () => {
     );
   }
 
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width > 768;
+
   return (
     <View style={[styles.container, { backgroundColor: palette.bg }]}> 
       <View style={styles.mapArea}>
@@ -194,10 +197,8 @@ const RideTrackingScreen = () => {
 
       <Animated.View
         style={[
-          styles.panel,
+          isDesktop ? styles.desktopPanel : styles.panel,
           {
-            left: metrics.horizontalPadding,
-            right: metrics.horizontalPadding,
             borderColor: palette.border,
             backgroundColor: palette.surface,
             opacity: panelAnim,
@@ -206,6 +207,10 @@ const RideTrackingScreen = () => {
                 translateY: panelAnim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] })
               }
             ]
+          },
+          !isDesktop && {
+            left: metrics.horizontalPadding,
+            right: metrics.horizontalPadding,
           }
         ]}
       >
@@ -217,7 +222,7 @@ const RideTrackingScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, position: 'relative' },
   mapArea: { flex: 1 },
   panel: {
     position: 'absolute',
@@ -226,6 +231,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: spacing.sm,
     gap: spacing.sm
+  },
+  desktopPanel: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    width: 420,
+    bottom: 24,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    padding: spacing.xl,
+    gap: spacing.md,
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    shadowOffset: { width: 4, height: 10 },
+    elevation: 20,
+    zIndex: 1000,
   },
   syncText: { ...typography.caption, textAlign: 'center' },
   emptyWrap: { flex: 1, justifyContent: 'center' },

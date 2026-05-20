@@ -1,6 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native';
-import { spacing, typography } from '../../theme/tokens';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, UIManager, View, useWindowDimensions } from 'react-native';
+import { spacing, typography, radius } from '../../theme/tokens';
 import { useAppPalette } from '../../theme/palette';
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
 export const BottomSheet: React.FC<Props> = ({ collapsedHeight = 140, children }) => {
   const [expanded, setExpanded] = useState(false);
   const colors = useAppPalette();
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width > 768;
   const caretAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -38,14 +40,32 @@ export const BottomSheet: React.FC<Props> = ({ collapsedHeight = 140, children }
     outputRange: ['0deg', '180deg']
   });
 
+  // Native Web Desktop floating side panel
+  if (isDesktop) {
+    return (
+      <View style={[styles.desktopContainer, { backgroundColor: 'rgba(24, 28, 48, 0.75)', borderColor: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(30px)' } as any]}>
+        <ScrollView 
+          showsVerticalScrollIndicator={false} 
+          contentContainerStyle={styles.desktopContentScroll}
+        >
+          <View style={styles.content}>{children}</View>
+        </ScrollView>
+      </View>
+    );
+  }
+
+  // Classic Mobile bottom drawer fallback
   return (
     <View
       style={[
         styles.container,
         {
           backgroundColor: colors.card,
-          borderColor: colors.border,
-          shadowOpacity: expanded ? 0.22 : 0.15,
+          borderColor: 'transparent',
+          shadowColor: '#000',
+          shadowOpacity: 0.12,
+          shadowRadius: 30,
+          shadowOffset: { width: 0, height: -6 },
           height: expanded ? undefined : collapsedHeight
         },
         expanded ? styles.expanded : null
@@ -60,46 +80,72 @@ export const BottomSheet: React.FC<Props> = ({ collapsedHeight = 140, children }
       >
         <View style={[styles.drag, { backgroundColor: colors.border }]} />
         <Animated.View style={{ transform: [{ rotate }] }}>
-          <Text style={[styles.caret, { color: colors.muted }]}>⌃</Text>
+          <Text style={[styles.caret, { color: colors.muted }]}>▼</Text>
         </Animated.View>
       </Pressable>
-      {children}
+      <View style={styles.content}>{children}</View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: spacing.md,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    borderBottomLeftRadius: radius.sheet,
+    borderBottomRightRadius: radius.sheet,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
+    paddingTop: spacing.sm,
     position: 'absolute',
     bottom: spacing.lg,
-    left: spacing.lg,
-    right: spacing.lg,
-    shadowColor: '#000',
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6
+    left: spacing.md,
+    right: spacing.md,
+    elevation: 16
   },
   expanded: {
-    top: Platform.select({ ios: spacing.xl, android: spacing.xl, default: spacing.xl })
+    top: Platform.select({ ios: spacing.xl + 28, android: spacing.xl, default: spacing.xl + 8 })
   },
   dragWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: spacing.xs,
-    gap: 2
+    paddingBottom: spacing.sm,
+    gap: 6
   },
   drag: {
-    width: 60,
-    height: 6,
+    width: 40,
+    height: 4,
     borderRadius: 999,
     alignSelf: 'center',
-    marginBottom: spacing.xs
+    opacity: 0.4
   },
   caret: {
-    ...typography.caption,
+    fontSize: 9,
     fontWeight: '700'
+  },
+  content: {
+    flex: 1,
+    gap: spacing.md
+  },
+  // Elite Web layout styles
+  desktopContainer: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    width: 420,
+    bottom: 24,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    shadowOffset: { width: 4, height: 10 },
+    elevation: 20,
+    overflow: 'hidden',
+    zIndex: 1000,
+  },
+  desktopContentScroll: {
+    padding: spacing.xl,
   }
 });
+

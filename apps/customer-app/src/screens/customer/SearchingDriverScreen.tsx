@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -11,9 +11,10 @@ import { useToast } from '../../hooks/useToast';
 import { useRealtimeStream } from '../../hooks/useRealtimeStream';
 import { customerApi } from '../../services/customerApi';
 import { destinationPoints } from '../../mock/data';
-import { colors, spacing, typography } from '../../theme/tokens';
+import { colors, spacing, typography, radius } from '../../theme/tokens';
 import { useAppPalette } from '../../theme/palette';
 import { useScreenMetrics } from '../../hooks/useScreenMetrics';
+import { IconSymbol } from '../../components/ui/icon-symbol';
 
 type MapCoordinate = {
   latitude: number;
@@ -188,6 +189,8 @@ const SearchingDriverScreen = () => {
     }
   }, [cancelActiveRide, canceling, navigation, push]);
 
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width > 768;
   const radarSize = metrics.isCompact ? 164 : 200;
 
   return (
@@ -200,7 +203,7 @@ const SearchingDriverScreen = () => {
         }}
       />
 
-      <View pointerEvents="none" style={styles.centerOverlay}>
+      <View pointerEvents="none" style={[styles.centerOverlay, isDesktop ? { left: 420 } : null]}>
         <View style={[styles.radarWrap, { width: radarSize, height: radarSize, borderRadius: radarSize / 2 }]}> 
           <Animated.View
             style={[
@@ -221,10 +224,8 @@ const SearchingDriverScreen = () => {
 
       <Animated.View
         style={[
-          styles.panel,
+          isDesktop ? styles.desktopPanel : styles.panel,
           {
-            left: metrics.horizontalPadding,
-            right: metrics.horizontalPadding,
             borderColor: palette.border,
             backgroundColor: palette.surface,
             opacity: panelAnim,
@@ -233,6 +234,10 @@ const SearchingDriverScreen = () => {
                 translateY: panelAnim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] })
               }
             ]
+          },
+          !isDesktop && {
+            left: metrics.horizontalPadding,
+            right: metrics.horizontalPadding,
           }
         ]}
       >
@@ -261,18 +266,45 @@ const styles = StyleSheet.create({
     position: 'absolute'
   },
   dot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.brand700
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.brand600,
+    shadowColor: colors.brand600,
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4
   },
   panel: {
     position: 'absolute',
     bottom: spacing.xl,
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.sm
+    borderRadius: radius.card,
+    padding: spacing.xl,
+    gap: spacing.sm,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 10
+  },
+  desktopPanel: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    width: 420,
+    bottom: 24,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    padding: spacing.xl,
+    gap: spacing.md,
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    shadowOffset: { width: 4, height: 10 },
+    elevation: 20,
+    zIndex: 1000,
   },
   title: {
     ...typography.h2
@@ -283,3 +315,4 @@ const styles = StyleSheet.create({
 });
 
 export default SearchingDriverScreen;
+

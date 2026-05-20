@@ -1,4 +1,4 @@
-import { API_BASE_URL, requireApiBaseUrl } from './config';
+import { API_BASE_URL, API_BASE_URLS, requireApiBaseUrl } from './config';
 import { endpoints } from './endpoints';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './token-store';
 
@@ -30,6 +30,10 @@ export function setOnAuthFailure(handler: (() => void) | null) {
 
 function buildUrl(path: string, params?: RequestOptions['params']) {
   const base = requireApiBaseUrl();
+  return buildUrlWithBase(base, path, params);
+}
+
+function buildUrlWithBase(base: string, path: string, params?: RequestOptions['params']) {
   const url = new URL(path, base);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -38,6 +42,11 @@ function buildUrl(path: string, params?: RequestOptions['params']) {
     });
   }
   return url.toString();
+}
+
+function buildCandidateUrls(path: string, params?: RequestOptions['params']) {
+  requireApiBaseUrl();
+  return API_BASE_URLS.map((base) => buildUrlWithBase(base, path, params));
 }
 
 async function parseResponseBody(res: Response) {
@@ -106,11 +115,9 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
 export async function apiRequest<T>(options: RequestOptions): Promise<T> {
   const { method = 'GET', path, params, body, headers = {}, auth = true, retryAuth = true, timeoutMs = 30000 } = options;
 
-  const url = buildUrl(path, params);
+  const urls = buildCandidateUrls(path, params);
   const requestHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
-    'Cache-Control': 'no-cache',
-    Pragma: 'no-cache',
     ...headers
   };
 
@@ -121,16 +128,33 @@ export async function apiRequest<T>(options: RequestOptions): Promise<T> {
     }
   }
 
-  const res = await fetchWithTimeout(
-    url,
-    {
-      method,
-      headers: requestHeaders,
-      body: body ? JSON.stringify(body) : undefined,
-      cache: 'no-store'
-    },
-    timeoutMs
-  );
+  const requestInit = {
+    method,
+    headers: requestHeaders,
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store'
+  } satisfies RequestInit;
+
+  let res: Response | null = null;
+  let lastNetworkError: unknown = null;
+  for (const url of urls) {
+    try {
+      res = await fetchWithTimeout(url, requestInit, timeoutMs);
+      break;
+    } catch (error) {
+      lastNetworkError = error;
+    }
+  }
+
+  if (!res) {
+    const message = lastNetworkError instanceof Error ? lastNetworkError.message : 'Failed to fetch';
+    throw {
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: `${message}. API da thu: ${urls.join(', ')}`,
+      raw: lastNetworkError
+    } satisfies ApiError;
+  }
 
   const payload = await parseResponseBody(res);
 

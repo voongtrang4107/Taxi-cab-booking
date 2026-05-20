@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { Dimensions, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 
 type Slide = {
   title: string;
@@ -45,7 +45,14 @@ export const Carousel: React.FC<Props> = ({ slides, activeIndex, onIndexChange }
       </ScrollView>
       <View style={styles.dotsRow}>
         {safeSlides.map((_, index) => (
-          <View key={index} style={[styles.dot, index === activeIndex ? styles.dotActive : null, index === activeIndex ? { width: 24 } : null]} />
+          <View
+            key={index}
+            style={[
+              styles.dot,
+              index === activeIndex ? styles.dotActive : null,
+              index === activeIndex ? { width: 28 } : null
+            ]}
+          />
         ))}
       </View>
     </View>
@@ -54,21 +61,38 @@ export const Carousel: React.FC<Props> = ({ slides, activeIndex, onIndexChange }
 
 const styles = StyleSheet.create({
   scrollContent: { alignItems: 'center' },
-  slide: { paddingHorizontal: spacing.xl, justifyContent: 'center', alignItems: 'center' },
-  slideTitle: { ...typography.h2, color: colors.text, textAlign: 'center' },
+  slide: {
+    paddingHorizontal: spacing.xl,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  slideTitle: {
+    ...typography.h2,
+    fontSize: 20,
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontWeight: '700'
+  },
   slideSubtitle: {
     ...typography.body,
-    color: colors.muted,
+    color: 'rgba(255,255,255,0.55)',
     textAlign: 'center',
     marginTop: spacing.sm,
-    maxWidth: '80%'
+    maxWidth: '85%'
   },
-  dotsRow: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.md, gap: spacing.xs },
+  dotsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    gap: spacing.xs
+  },
   dot: {
-    height: 8,
-    width: 8,
+    height: 6,
+    width: 6,
     borderRadius: 999,
-    backgroundColor: colors.border
+    backgroundColor: 'rgba(255,255,255,0.25)'
   },
-  dotActive: { backgroundColor: colors.brand600 }
+  dotActive: {
+    backgroundColor: '#FF2D55'
+  }
 });

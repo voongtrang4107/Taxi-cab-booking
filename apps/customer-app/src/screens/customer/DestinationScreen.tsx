@@ -1,5 +1,5 @@
-﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, Platform, useWindowDimensions } from 'react-native';
 import { SearchInput } from '../../components/common/SearchInput';
 import { spacing, typography } from '../../theme/tokens';
 import { destinations, destinationPoints, pickupPoint } from '../../mock/data';
@@ -15,6 +15,7 @@ import { StateView } from '../../components/common/StateView';
 import { SkeletonBlock } from '../../components/common/SkeletonBlock';
 import { useScreenMetrics } from '../../hooks/useScreenMetrics';
 import { useAppPalette } from '../../theme/palette';
+import { CustomerLiveMap } from '../../components/map/CustomerLiveMap';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -23,6 +24,8 @@ const DestinationScreen = () => {
   const { setDestination } = useCustomerStore();
   const metrics = useScreenMetrics();
   const colors = useAppPalette();
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width > 768;
 
   const [query, setQuery] = useState('');
   const [recentLabels, setRecentLabels] = useState<string[]>([]);
@@ -190,12 +193,19 @@ const DestinationScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg, paddingHorizontal: metrics.horizontalPadding }]}>
-      <View style={[styles.contentWrap, { maxWidth: metrics.contentMaxWidth }]}>
+    <View style={[styles.container, { backgroundColor: colors.bg }, isDesktop ? { paddingHorizontal: 0, paddingTop: 0 } : { paddingHorizontal: metrics.horizontalPadding }]}>
+      {isDesktop && (
+        <CustomerLiveMap 
+          label="Bản đồ & Điểm đón" 
+          showCenterPickupPin={false}
+        />
+      )}
+
+      <View style={isDesktop ? [styles.desktopCard, { backgroundColor: colors.card, borderColor: colors.border }] : [styles.contentWrap, { maxWidth: metrics.contentMaxWidth }]}>
         <Text style={[styles.title, { color: colors.text }]}>Chọn điểm đến</Text>
         <SearchInput value={query} onChangeText={setQuery} placeholder="Tìm điểm đến" />
 
-        <ScrollView style={styles.sections} contentContainerStyle={styles.sectionsContent}>
+        <ScrollView style={styles.sections} contentContainerStyle={styles.sectionsContent} showsVerticalScrollIndicator={false}>
           <View style={styles.sectionBlock}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Địa điểm gợi ý</Text>
             {renderSuggestedContent()}
@@ -212,14 +222,34 @@ const DestinationScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: spacing.xl, gap: spacing.md },
+  container: { flex: 1, paddingTop: spacing.xl, gap: spacing.md, position: 'relative' },
   contentWrap: { width: '100%', alignSelf: 'center', gap: spacing.md, flex: 1 },
-  title: { ...typography.title },
+  title: { ...typography.title, fontSize: 22, fontWeight: '800' },
   sections: { flex: 1 },
   sectionsContent: { gap: spacing.lg, paddingBottom: spacing.xl },
   sectionBlock: { gap: spacing.sm },
   sectionTitle: { ...typography.h3 },
-  skeletonList: { gap: spacing.sm, paddingVertical: spacing.sm }
+  skeletonList: { gap: spacing.sm, paddingVertical: spacing.sm },
+  
+  // Custom premium desktop layout
+  desktopCard: {
+    position: 'absolute',
+    top: 24,
+    left: 24,
+    width: 420,
+    bottom: 24,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    padding: spacing.xl,
+    gap: spacing.md,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    shadowOffset: { width: 4, height: 10 },
+    elevation: 20,
+    zIndex: 1000,
+  }
 });
 
 export default DestinationScreen;
+

@@ -6,9 +6,10 @@ import { colors, spacing, typography } from '../../theme/tokens';
 import { useCustomerStore } from '../../store/customerStore';
 import { useScreenMetrics } from '../../hooks/useScreenMetrics';
 import { useAppPalette } from '../../theme/palette';
+import { IconSymbol } from '../../components/ui/icon-symbol';
 
-const primary = '#FF5A1F';
-const primaryDark = '#FF3B1D';
+const primary = '#FF2A54';
+const primaryDark = '#E61B43';
 
 const ProfileWalletScreen = () => {
   const { user, logout } = useCustomerStore();
@@ -17,23 +18,47 @@ const ProfileWalletScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: palette.bg, paddingHorizontal: metrics.horizontalPadding }]}>
-      <ScrollView contentContainerStyle={[styles.scrollContent, { maxWidth: metrics.contentMaxWidth }]}> 
+      <ScrollView contentContainerStyle={[styles.scrollContent, { maxWidth: metrics.contentMaxWidth }]} showsVerticalScrollIndicator={false}>
         <View style={styles.headerWrap}>
-          <LinearGradient colors={[primary, primaryDark]} style={styles.headerGradient}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{(user?.name || 'K').charAt(0).toUpperCase()}</Text>
-            </View>
-            <Text style={styles.name}>{user?.name || 'Khách'}</Text>
-            <Text style={styles.sub}>4.9 • {user?.phone || '090x xxx xxx'}</Text>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>Thành viên</Text>
+          <LinearGradient 
+            colors={[primary, primaryDark]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.headerGradient}
+          >
+            <View style={styles.headerContent}>
+              <View style={styles.avatarWrapper}>
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.2)', 'rgba(255,255,255,0.05)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.avatar}
+                >
+                  <Text style={styles.avatarText}>{(user?.name || 'K').charAt(0).toUpperCase()}</Text>
+                </LinearGradient>
+              </View>
+              
+              <Text style={styles.name}>{user?.name || 'Khách'}</Text>
+              <View style={styles.ratingWrap}>
+                <IconSymbol name="star.fill" size={14} color="#FFD700" />
+                <Text style={styles.rating}>4.9</Text>
+                <Text style={styles.phone}>• {user?.phone || '090x xxx xxx'}</Text>
+              </View>
+
+              <View style={styles.badge}>
+                <IconSymbol name="checkmark.circle.fill" size={14} color="#FFF" />
+                <Text style={styles.badgeText}>Thành viên</Text>
+              </View>
             </View>
           </LinearGradient>
         </View>
 
         <View style={styles.infoWrap}>
-          <Text style={[styles.infoTitle, { color: palette.text }]}>Thông tin tài khoản</Text>
-          <Text style={[styles.infoSubtitle, { color: palette.muted }]}>Thông tin chỉ để xem, không cho phép chỉnh sửa.</Text>
+          <View style={styles.sectionHeader}>
+            <IconSymbol name="person.fill" size={16} color={palette.brand600} />
+            <Text style={[styles.infoTitle, { color: palette.text }]}>Thông tin tài khoản</Text>
+          </View>
+          <Text style={[styles.infoSubtitle, { color: palette.muted }]}>Thông tin cơ bản của bạn</Text>
 
           <View style={[styles.infoRow, { borderColor: palette.border, backgroundColor: palette.surface }]}>
             <Text style={[styles.infoLabel, { color: palette.muted }]}>Họ tên</Text>
@@ -52,7 +77,7 @@ const ProfileWalletScreen = () => {
 
           <View style={[styles.infoRow, { borderColor: palette.border, backgroundColor: palette.surface }]}>
             <Text style={[styles.infoLabel, { color: palette.muted }]}>Mã người dùng</Text>
-            <Text style={[styles.infoValue, { color: palette.text }]}>{user?.id || '-'}</Text>
+            <Text style={[styles.infoValue, { color: palette.text, fontFamily: 'monospace' }]}>{user?.id || '-'}</Text>
           </View>
         </View>
 
@@ -67,47 +92,83 @@ const ProfileWalletScreen = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { width: '100%', alignSelf: 'center', paddingBottom: spacing.xl },
-  headerWrap: { paddingTop: spacing.lg },
+  headerWrap: { paddingTop: spacing.lg, paddingBottom: spacing.lg },
   headerGradient: {
-    borderRadius: 20,
-    paddingVertical: spacing.xl,
+    borderRadius: 24,
+    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
-    overflow: 'hidden'
+    overflow: 'hidden',
+    shadowColor: '#FF2A54',
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5
+  },
+  headerContent: {
+    alignItems: 'center',
+    gap: spacing.md
+  },
+  avatarWrapper: {
+    borderRadius: 50,
+    overflow: 'hidden',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.3)',
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3
   },
   avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    width: 96,
+    height: 96,
     alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#FFF'
+    justifyContent: 'center'
   },
-  avatarText: { ...typography.h2, color: '#FFF', fontSize: 32 },
-  name: { ...typography.title, color: '#FFF', marginTop: spacing.sm },
-  sub: { ...typography.body, color: 'rgba(255,255,255,0.9)' },
+  avatarText: { ...typography.title, color: '#FFF', fontSize: 40, fontWeight: '700' },
+  name: { ...typography.title, color: '#FFF', marginTop: spacing.xs },
+  ratingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs
+  },
+  rating: { ...typography.body, color: '#FFF', fontWeight: '600' },
+  phone: { ...typography.body, color: 'rgba(255,255,255,0.9)' },
   badge: {
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.25)'
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs
   },
-  badgeText: { ...typography.body, color: '#FFF', fontWeight: '700' },
-  infoWrap: { marginTop: spacing.lg, gap: spacing.sm },
+  badgeText: { ...typography.body, color: '#FFF', fontWeight: '600' },
+  infoWrap: { marginTop: spacing.lg, gap: spacing.md },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
   infoTitle: { ...typography.h2 },
-  infoSubtitle: { ...typography.body },
+  infoSubtitle: { ...typography.body, marginTop: -spacing.xs },
   infoLabel: { ...typography.body },
   infoValue: { ...typography.body, fontWeight: '600' },
   infoRow: {
     gap: spacing.xs,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 14,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    paddingVertical: spacing.md,
+    shadowColor: '#000',
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1
   },
-  logoutWrap: { marginTop: spacing.lg }
+  logoutWrap: { marginTop: spacing.xl }
 });
 
 export default ProfileWalletScreen;

@@ -1,4 +1,4 @@
-﻿import { StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors, spacing, radius, typography } from './tokens';
 
 export const commonStyles = StyleSheet.create({
@@ -12,7 +12,12 @@ export const commonStyles = StyleSheet.create({
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.card,
-    padding: spacing.lg
+    padding: spacing.lg,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2
   },
   sectionTitle: {
     ...typography.h2,

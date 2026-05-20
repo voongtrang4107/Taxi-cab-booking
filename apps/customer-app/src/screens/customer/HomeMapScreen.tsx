@@ -1,5 +1,5 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -8,7 +8,7 @@ import { CustomerLiveMap } from '../../components/map/CustomerLiveMap';
 import { BottomSheet } from '../../components/common/BottomSheet';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { LocationSearch } from '../../components/customer/LocationSearch';
-import { colors, spacing, typography } from '../../theme/tokens';
+import { colors, spacing, typography, radius } from '../../theme/tokens';
 import { destinationPoints, pickupPoint } from '../../mock/data';
 import { useCustomerStore } from '../../store/customerStore';
 import { customerApi } from '../../services/customerApi';
@@ -16,11 +16,20 @@ import { useRealtimeStream } from '../../hooks/useRealtimeStream';
 import { listSavedLocations, upsertSavedLocation } from '../../lib/settings-storage';
 import { useAppPalette } from '../../theme/palette';
 import { useScreenMetrics } from '../../hooks/useScreenMetrics';
+import { IconSymbol, IconSymbolName } from '../../components/ui/icon-symbol';
+
 
 type Coordinate = {
   latitude: number;
   longitude: number;
 };
+
+function resolveShortcutIcon(label: string): IconSymbolName {
+  const normalized = label.trim().toLowerCase();
+  if (['nhà', 'home'].includes(normalized)) return 'house.fill';
+  if (['cơ quan', 'work', 'office', 'co quan'].includes(normalized)) return 'location.fill';
+  return 'pin.fill';
+}
 
 const GEOCODE_INTERVAL_MS = 10000;
 const GEOCODE_DISTANCE_M = 80;
@@ -166,26 +175,51 @@ const HomeMapScreen = () => {
       <CustomerLiveMap label="Bản đồ & Điểm đón" onLocationChange={handleLocationChange} showCenterPickupPin />
 
       <BottomSheet collapsedHeight={300}>
-        <Text style={[styles.sheetTitle, { color: palette.text }]}>Điểm đón</Text>
-        <Text style={[styles.addressLabel, { color: palette.muted }]}>Địa chỉ điểm đón (tự động nhận diện)</Text>
-        <Text style={[styles.addressValue, { color: palette.text }]} numberOfLines={2}>
-          {pickupAddress}
-        </Text>
+        <Text style={[styles.sheetTitle, { color: palette.text }]}>Xin chào 👋</Text>
+        
+        <View style={[styles.pickupCard, { backgroundColor: palette.surface2 }]}>
+          <View style={[styles.pickupIconWrap, { backgroundColor: 'rgba(255, 45, 85, 0.1)' }]}>
+            <IconSymbol name="pin.fill" size={18} color={palette.brand600} />
+          </View>
+          <View style={styles.pickupTextWrap}>
+            <Text style={[styles.addressLabel, { color: palette.muted }]}>Điểm đón</Text>
+            <Text style={[styles.addressValue, { color: palette.text }]} numberOfLines={1}>
+              {pickupAddress}
+            </Text>
+          </View>
+        </View>
 
-        <Text style={styles.nearby}>Tài xế gần bạn: {nearbyDrivers}</Text>
+        <View style={[styles.nearbyBadge, { backgroundColor: 'rgba(255, 45, 85, 0.08)' }]}>
+          <IconSymbol name="speedometer" size={14} color={palette.brand600} />
+          <Text style={[styles.nearby, { color: palette.brand600 }]}>{nearbyDrivers} tài xế gần bạn</Text>
+        </View>
 
-        <LocationSearch value={destination} placeholder="Nhập điểm đến" onPress={openDestination} />
+        <LocationSearch value={destination} placeholder="Nhập điểm đến để đi tiếp..." onPress={openDestination} />
 
         <View style={[styles.shortcutRow, metrics.isCompact ? styles.shortcutRowCompact : null]}>
           {shortcuts.map((item) => (
             <Pressable
               key={item.id}
-              style={[styles.shortcutChip, { borderColor: palette.border, backgroundColor: palette.surface2 }]}
+              style={({ pressed }) => [
+                styles.shortcutChip,
+                {
+                  borderColor: palette.border,
+                  backgroundColor: pressed ? palette.card : palette.surface2,
+                  shadowColor: palette.brand600,
+                  shadowOpacity: pressed ? 0.04 : 0,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 4 },
+                  transform: [{ scale: pressed ? 0.98 : 1 }]
+                }
+              ]}
               onPress={() => handleShortcut(item.destination)}
               accessibilityRole="button"
               accessibilityLabel={`Chọn nhanh ${item.label}`}
             >
-              <Text style={[styles.shortcutTitle, { color: palette.text }]}>{item.label}</Text>
+              <View style={styles.shortcutHeader}>
+                <IconSymbol name={resolveShortcutIcon(item.label)} size={15} color={palette.brand600} />
+                <Text style={[styles.shortcutTitle, { color: palette.text }]}>{item.label}</Text>
+              </View>
               <Text style={[styles.shortcutSubtitle, { color: palette.muted }]} numberOfLines={1}>
                 {item.destination}
               </Text>
@@ -204,18 +238,52 @@ const styles = StyleSheet.create({
     flex: 1
   },
   sheetTitle: {
-    ...typography.h2
+    ...typography.title,
+    fontSize: 22,
+    fontWeight: '800'
+  },
+  pickupCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.card - 4,
+    padding: spacing.md + 2,
+    gap: spacing.sm + 2,
+    marginVertical: spacing.sm
+  },
+  pickupIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  pickupTextWrap: {
+    flex: 1,
+    gap: 2
   },
   addressLabel: {
-    ...typography.caption
+    ...typography.caption,
+    fontSize: 11,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5
   },
   addressValue: {
-    ...typography.body
+    ...typography.body,
+    fontWeight: '600'
+  },
+  nearbyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+    marginBottom: spacing.xs
   },
   nearby: {
-    ...typography.body,
-    color: colors.brand700,
-    fontWeight: '600'
+    ...typography.caption,
+    fontWeight: '700'
   },
   shortcutRow: {
     flexDirection: 'row',
@@ -226,10 +294,19 @@ const styles = StyleSheet.create({
   },
   shortcutChip: {
     flex: 1,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: radius.card - 4,
+    borderWidth: 1.5,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
+    gap: spacing.xs,
+    ...Platform.select({
+      web: { cursor: 'pointer' } as any,
+      default: {}
+    })
+  },
+  shortcutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.xs
   },
   shortcutTitle: {

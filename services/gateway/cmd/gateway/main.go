@@ -305,7 +305,11 @@ func (g *gateway) applyCORS(w http.ResponseWriter) {
 	}
 	w.Header().Set("access-control-allow-origin", allowOrigin)
 	w.Header().Set("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS")
-	w.Header().Set("access-control-allow-headers", "Content-Type,Authorization,X-Trace-Id,X-Request-Id,Idempotency-Key,X-Load-Test,X-Booking-Fast-Path")
+	w.Header().Set("access-control-allow-headers", "Content-Type,Authorization,Cache-Control,Pragma,X-Trace-Id,X-Request-Id,Idempotency-Key,X-Load-Test,X-Booking-Fast-Path")
+	w.Header().Set("access-control-allow-private-network", "true")
+	w.Header().Add("vary", "Origin")
+	w.Header().Add("vary", "Access-Control-Request-Method")
+	w.Header().Add("vary", "Access-Control-Request-Headers")
 }
 
 func (g *gateway) isPublicRequest(path, domain string) bool {

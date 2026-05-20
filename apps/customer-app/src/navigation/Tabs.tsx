@@ -1,4 +1,5 @@
-﻿import React from 'react';
+import React from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeMapScreen from '../screens/customer/HomeMapScreen';
 import HistoryScreen from '../screens/customer/HistoryScreen';
@@ -19,6 +20,9 @@ export type TabParamList = {
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const Tabs = () => {
+  const { width } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && width > 768;
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -27,15 +31,31 @@ const Tabs = () => {
         tabBarInactiveTintColor: colors.muted,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
+          display: isDesktop ? 'none' : 'flex',
           backgroundColor: colors.white,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 8
+          borderTopColor: 'transparent',
+          borderTopWidth: 0,
+          height: Platform.select({ ios: 88, default: 68 }),
+          paddingBottom: Platform.select({ ios: 24, default: 10 }),
+          paddingTop: 8,
+          shadowColor: '#000',
+          shadowOpacity: 0.08,
+          shadowRadius: 20,
+          shadowOffset: { width: 0, height: -4 },
+          elevation: 12,
         },
+
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600'
+          fontSize: 11,
+          fontWeight: '600',
+          letterSpacing: 0.2
+        },
+        tabBarItemStyle: {
+          gap: 2,
+          ...Platform.select({
+            web: { cursor: 'pointer' } as any,
+            default: {}
+          })
         }
       }}
     >
